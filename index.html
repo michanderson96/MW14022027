@@ -31,7 +31,7 @@
     -webkit-user-select: none;
   }
 
-  /* Top Header (hideable) */
+  /* Top Header (starts hidden by default via body.ui-hidden) */
   .topbar {
     position: fixed;
     top: 0; left: 0; right: 0;
@@ -42,7 +42,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 0 10px 0 14px;
-    gap: 8px;
+    gap: 6px;
     z-index: 60;
     box-shadow: 0 2px 12px rgba(0,0,0,0.22);
     transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
@@ -56,7 +56,7 @@
   .brand {
     font-family: Georgia, "Times New Roman", serif;
     font-size: 14px;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.04em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -64,7 +64,7 @@
   .brand span { color: #e2b8b0; }
   .top-actions {
     display: flex;
-    gap: 6px;
+    gap: 5px;
     align-items: center;
     flex-shrink: 0;
   }
@@ -73,8 +73,8 @@
     color: #fff;
     border: 1px solid rgba(255,255,255,0.18);
     border-radius: 8px;
-    padding: 6px 9px;
-    font-size: 12.5px;
+    padding: 6px 8px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
@@ -86,7 +86,7 @@
   .icon-btn:hover { background: rgba(255,255,255,0.22); }
   .icon-btn.primary { background: var(--accent); border-color: var(--accent); }
 
-  /* Floating "Show Menu" Button (appears only when header & footer are hidden) */
+  /* Floating "Show Menu" Pill (visible when header & footer are hidden) */
   .show-ui-btn {
     position: fixed;
     top: max(10px, env(safe-area-inset-top));
@@ -118,7 +118,7 @@
     pointer-events: auto;
   }
 
-  /* Book Stage (expands edge-to-edge when header & footer are hidden) */
+  /* Book Stage (edge-to-edge when UI is hidden) */
   .stage {
     position: fixed;
     top: 50px;
@@ -215,7 +215,7 @@
     box-shadow: inset -2px 0 3px rgba(0,0,0,0.08);
   }
 
-  /* Static Left & Right Base Pages */
+  /* Static Base Pages */
   .base-slot {
     position: absolute;
     top: 0;
@@ -232,6 +232,11 @@
   .base-slot.right {
     right: 0;
     border-radius: 0 3px 3px 0;
+  }
+  .book.mode-single .base-slot.right {
+    left: 0;
+    right: auto;
+    border-radius: 4px;
   }
 
   /* Cast shadow falling onto static pages while a leaf turns overhead */
@@ -259,7 +264,7 @@
     -webkit-transform-origin: left center;
     transform-style: preserve-3d;
     -webkit-transform-style: preserve-3d;
-    will-change: transform;
+    will-change: transform, opacity;
     pointer-events: none;
   }
 
@@ -368,7 +373,7 @@
     bottom: 72px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(41, 32, 29, 0.88);
+    background: rgba(41, 32, 29, 0.86);
     color: #fff;
     font-size: 12px;
     padding: 6px 14px;
@@ -379,11 +384,14 @@
     max-width: 92vw;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: opacity 0.6s;
+    transition: opacity 0.6s, bottom 0.26s ease;
+  }
+  body.ui-hidden .hint-pill {
+    bottom: max(16px, env(safe-area-inset-bottom));
   }
   .hint-pill.hidden { opacity: 0; }
 
-  /* Bottom Navigation Bar (hideable) */
+  /* Bottom Navigation Bar (starts hidden by default via body.ui-hidden) */
   .bottombar {
     position: fixed;
     bottom: 0; left: 0; right: 0;
@@ -546,21 +554,22 @@
     box-shadow: 0 6px 24px rgba(0,0,0,0.4);
   }
 
-  @media (max-width: 440px) {
-    .brand { font-size: 13px; }
-    .icon-btn { padding: 6px 8px; font-size: 12px; }
+  @media (max-width: 460px) {
+    .brand { font-size: 12.5px; }
+    .icon-btn { padding: 5px 7px; font-size: 11.5px; }
   }
 </style>
 </head>
-<body>
+<body class="ui-hidden">
 
 <header class="topbar" id="topbar">
   <div class="brand">Michael <span>&amp;</span> Wennie</div>
   <div class="top-actions">
+    <button class="icon-btn" id="modeToggleBtn" onclick="toggleViewMode()" title="Ubah tampilan 1 atau 2 halaman">📄 1 Hal</button>
     <button class="icon-btn" id="fsBtn" onclick="toggleFullscreen()" title="Layar penuh" style="display:none;">⛶</button>
     <button class="icon-btn" onclick="openZoom()" title="Perbesar halaman">🔍</button>
     <button class="icon-btn primary" onclick="toggleToc()">☰ Isi</button>
-    <button class="icon-btn" onclick="toggleChrome()" title="Sembunyikan menu atas &amp; bawah">▲ Hide</button>
+    <button class="icon-btn" onclick="toggleChrome()" title="Sembunyikan menu atas &amp; bawah">▲</button>
   </div>
 </header>
 
@@ -593,12 +602,12 @@
 <div class="hint-pill" id="hintPill">Geser atau ketuk sampul untuk membuka buku →</div>
 
 <footer class="bottombar" id="bottombar">
-  <button class="nav-btn" onclick="prevSpread()" aria-label="Halaman sebelumnya">◀</button>
+  <button class="nav-btn" onclick="prevStep()" aria-label="Halaman sebelumnya">◀</button>
   <div class="slider-wrap">
     <input type="range" id="spreadSlider" min="0" max="17" value="0" />
     <span class="page-counter" id="pageCounter">Sampul</span>
   </div>
-  <button class="nav-btn" onclick="nextSpread()" aria-label="Halaman berikutnya">▶</button>
+  <button class="nav-btn" onclick="nextStep()" aria-label="Halaman berikutnya">▶</button>
 </footer>
 
 <!-- Table of Contents Drawer -->
@@ -624,26 +633,27 @@
 <script>
 // =========================================================================
 // EASY PAGE ORGANIZER (Edit directly on GitHub anytime!):
-// • Always opens as:
+// • Opens by default with Header & Footer HIDDEN + 2-Page Book Mode on all screens.
+// • Guests can tap "▼ Menu" anytime to reveal Header/Footer, switch 1 Hal / 2 Hal,
+//   open Daftar Isi, Zoom, or toggle Fullscreen.
+// • Page structure in 2-Page Mode:
 //     1. Front Cover (single centered page)
 //     2. Inner Cover (left blank | right Inner Cover)
 //     3. Ritus Pembuka (left blank | right Hal. 1)
 //     4. All 2-page spreads (Hal. 2|3, 4|5, ... 10|11 Michael & Wennie ... 26|27, Terima Kasih | blank)
 //     5. Back Cover (single centered page)
-// • To REORDER pages: cut & paste any line up or down.
-// • To HIDE a page: put // in front of the line.
-// • To INSERT a blank page: add { id: "blank", img: "", label: "Kosong", pg: "", toc: false, hard: false },
+// • In 1-Page Mode: pages with `blank: true` are automatically skipped.
 // =========================================================================
 const PAGE_ORDER = [
   // 1. Front Cover (single centered page)
   { id: "p01-cover", img: "pages/01.webp", label: "Sampul Depan", pg: "Sampul", toc: true, hard: true },
 
   // 2. Inner Cover (left blank | right Inner Cover)
-  { id: "p00-inside-front", img: "", label: "Sampul Dalam", pg: "", toc: false, hard: false },
+  { id: "p00-inside-front", img: "", label: "Sampul Dalam", pg: "", toc: false, hard: false, blank: true },
   { id: "p02-judul", img: "pages/02.webp", label: "Halaman Judul (Inner Cover)", pg: "Judul", toc: true, hard: false },
 
   // 3. Ritus Pembuka (left blank | right Hal. 1)
-  { id: "p03-blank-left", img: "pages/03.webp", label: "Halaman Kosong", pg: "", toc: false, hard: false },
+  { id: "p03-blank-left", img: "pages/03.webp", label: "Halaman Kosong", pg: "", toc: false, hard: false, blank: true },
   { id: "p04-ritus-pembuka", img: "pages/04.webp", label: "Ritus Pembuka", pg: "Hal. 1", toc: true, hard: false },
 
   // 4. All 2-page spreads (Left | Right)
@@ -674,20 +684,25 @@ const PAGE_ORDER = [
   { id: "p29-doa-bunda-maria", img: "pages/29.webp", label: "Doa Kepada Bunda Maria", pg: "26", toc: true, hard: false },
   { id: "p30-salam-maria-penutup", img: "pages/30.webp", label: "Salam Maria & Lagu Penutup", pg: "27", toc: false, hard: false },
   { id: "p31-ucapan-terima-kasih", img: "pages/31.webp", label: "Ucapan Terima Kasih", pg: "Terima Kasih", toc: true, hard: false },
-  { id: "p31b-inside-back", img: "", label: "Sampul Belakang Dalam", pg: "", toc: false, hard: false },
+  { id: "p31b-inside-back", img: "", label: "Sampul Belakang Dalam", pg: "", toc: false, hard: false, blank: true },
 
   // 5. Back Cover (single centered page)
   { id: "p32-back-cover", img: "pages/32.webp", label: "Sampul Belakang", pg: "Akhir", toc: true, hard: true },
 ];
 
 // =========================================================================
-// 60/120fps GPU 3D 2-PAGE BOOK FLIP ENGINE (Unified Pointer Events)
+// 60/120fps GPU 3D BOOK FLIP ENGINE (2-Page Default + 1-Page Toggle)
 // =========================================================================
 const A5_RATIO = 419.5 / 595.3;
 
-let pages = [];
-let leaves = [];          // 17 physical leaves
-let currentSpread = 0;    // 0 = Front Cover, 1..16 = 2-Page Spreads, 17 = Back Cover
+let spreadPages = [];
+let singlePages = [];
+let leaves = [];
+
+let viewMode = "spread";  // Always starts in 2-page book mode (portrait & landscape)
+let currentStep = 0;      // 0..maxStep
+let maxStep = 0;
+
 let pageW = 300;
 let pageH = 425;
 
@@ -696,34 +711,106 @@ let rafId = null;
 const decodedImages = new Set();
 
 function prepareBookData() {
-  pages = PAGE_ORDER.slice();
-  if (pages.length % 2 !== 0 && pages.length >= 3) {
-    const backCover = pages.pop();
-    pages.push({ id: "auto-blank", img: "", label: "Halaman Kosong", pg: "", toc: false, hard: false });
-    pages.push(backCover);
+  spreadPages = PAGE_ORDER.slice();
+  if (spreadPages.length % 2 !== 0 && spreadPages.length >= 3) {
+    const backCover = spreadPages.pop();
+    spreadPages.push({ id: "auto-blank", img: "", label: "Halaman Kosong", pg: "", toc: false, hard: false, blank: true });
+    spreadPages.push(backCover);
   }
+  singlePages = PAGE_ORDER.filter(p => !p.blank && p.img);
+}
+
+function buildLeavesForMode() {
+  clearActiveLeaves();
   leaves = [];
-  for (let i = 0; i < pages.length; i += 2) {
-    leaves.push({
-      index: i / 2,
-      front: pages[i],
-      back: pages[i + 1]
-    });
+
+  if (viewMode === "spread") {
+    for (let i = 0; i < spreadPages.length; i += 2) {
+      leaves.push({
+        index: i / 2,
+        front: spreadPages[i],
+        back: spreadPages[i + 1]
+      });
+    }
+    maxStep = leaves.length;
+  } else {
+    for (let i = 0; i < singlePages.length - 1; i++) {
+      leaves.push({
+        index: i,
+        front: singlePages[i],
+        back: { id: "paper-back", img: "", label: "", pg: "", toc: false, hard: singlePages[i].hard }
+      });
+    }
+    maxStep = singlePages.length - 1;
+  }
+
+  const modeBtn = document.getElementById("modeToggleBtn");
+  modeBtn.textContent = viewMode === "single" ? "📖 2 Hal" : "📄 1 Hal";
+
+  const bookEl = document.getElementById("book");
+  bookEl.classList.toggle("mode-single", viewMode === "single");
+  bookEl.classList.toggle("mode-spread", viewMode === "spread");
+
+  buildTOC();
+}
+
+function getCurrentFocusPageId() {
+  if (viewMode === "single") {
+    return singlePages[currentStep] ? singlePages[currentStep].id : "p01-cover";
+  }
+  if (currentStep === 0) return spreadPages[0].id;
+  if (currentStep >= leaves.length) return spreadPages[spreadPages.length - 1].id;
+  const pR = leaves[currentStep].front;
+  const pL = leaves[currentStep - 1].back;
+  if (pL && !pL.blank && pL.img) return pL.id;
+  if (pR && !pR.blank && pR.img) return pR.id;
+  return "p01-cover";
+}
+
+function stepForPageId(pageId, targetMode) {
+  if (targetMode === "single") {
+    const idx = singlePages.findIndex(p => p.id === pageId);
+    return idx >= 0 ? idx : 0;
+  } else {
+    const idx = spreadPages.findIndex(p => p.id === pageId);
+    return idx >= 0 ? Math.ceil(idx / 2) : 0;
   }
 }
 
-function preloadAround(spreadIdx) {
-  const minL = Math.max(0, spreadIdx - 3);
-  const maxL = Math.min(leaves.length - 1, spreadIdx + 3);
-  for (let i = minL; i <= maxL; i++) {
-    [leaves[i].front, leaves[i].back].forEach(p => {
-      if (p && p.img && !decodedImages.has(p.img)) {
-        decodedImages.add(p.img);
-        const im = new Image();
-        im.src = p.img;
-        if (im.decode) im.decode().catch(() => {});
-      }
-    });
+function toggleViewMode() {
+  const nextMode = viewMode === "single" ? "spread" : "single";
+  const focusId = getCurrentFocusPageId();
+  viewMode = nextMode;
+  buildLeavesForMode();
+  currentStep = Math.max(0, Math.min(maxStep, stepForPageId(focusId, viewMode)));
+  lastLeftRendered = null;
+  lastRightRendered = null;
+  computeLayout();
+  updateUI();
+}
+
+function preloadImg(p) {
+  if (p && p.img && !decodedImages.has(p.img)) {
+    decodedImages.add(p.img);
+    const im = new Image();
+    im.src = p.img;
+    if (im.decode) im.decode().catch(() => {});
+  }
+}
+
+function preloadAround(stepIdx) {
+  if (viewMode === "spread") {
+    const minL = Math.max(0, stepIdx - 3);
+    const maxL = Math.min(leaves.length - 1, stepIdx + 3);
+    for (let i = minL; i <= maxL; i++) {
+      [leaves[i].front, leaves[i].back].forEach(preloadImg);
+    }
+  } else {
+    const minP = Math.max(0, stepIdx - 3);
+    const maxP = Math.min(singlePages.length - 1, stepIdx + 4);
+    for (let i = minP; i <= maxP; i++) {
+      preloadImg(singlePages[i]);
+    }
   }
 }
 
@@ -740,23 +827,26 @@ function renderPageHTML(page, side) {
 function buildTOC() {
   const tocList = document.getElementById("tocList");
   tocList.innerHTML = "";
-  pages.forEach((p, pageIdx) => {
+  const list = viewMode === "single" ? singlePages : spreadPages;
+
+  list.forEach((p, pageIdx) => {
     if (!p.toc) return;
-    const targetSpread = Math.ceil(pageIdx / 2);
-    const badge = p.pg || (targetSpread === 0 ? "Sampul" : `Hal. ${pageIdx + 1}`);
+    const targetStep = viewMode === "single" ? pageIdx : Math.ceil(pageIdx / 2);
+    const badge = p.pg || (targetStep === 0 ? "Sampul" : `Hal. ${pageIdx + 1}`);
     const li = document.createElement("li");
-    li.innerHTML = `<button onclick="jumpToSpread(${targetSpread}); toggleToc();"><span>${p.label}</span><span class="toc-pg">${badge}</span></button>`;
+    li.innerHTML = `<button onclick="jumpToStep(${targetStep}); toggleToc();"><span>${p.label}</span><span class="toc-pg">${badge}</span></button>`;
     tocList.appendChild(li);
   });
+
   const slider = document.getElementById("spreadSlider");
   slider.min = 0;
-  slider.max = leaves.length;
-  slider.value = currentSpread;
+  slider.max = maxStep;
+  slider.value = currentStep;
 }
 
 function computeLayout() {
   const uiHidden = document.body.classList.contains("ui-hidden");
-  const padX = uiHidden ? 10 : 20;
+  const padX = uiHidden ? (viewMode === "single" ? 8 : 10) : (viewMode === "single" ? 16 : 20);
   const padY = uiHidden ? 12 : 20;
   const topOffset = uiHidden ? 0 : 50;
   const botOffset = uiHidden ? 0 : 62;
@@ -766,15 +856,24 @@ function computeLayout() {
 
   let h = availH;
   let w = Math.floor(h * A5_RATIO);
-  if (w * 2 > availW) {
-    w = Math.floor(availW / 2);
-    h = Math.floor(w / A5_RATIO);
+
+  if (viewMode === "spread") {
+    if (w * 2 > availW) {
+      w = Math.floor(availW / 2);
+      h = Math.floor(w / A5_RATIO);
+    }
+  } else {
+    if (w > availW) {
+      w = availW;
+      h = Math.floor(w / A5_RATIO);
+    }
   }
+
   pageW = Math.max(100, w);
   pageH = Math.max(140, h);
 
   const book = document.getElementById("book");
-  book.style.width = (pageW * 2) + "px";
+  book.style.width = (viewMode === "spread" ? pageW * 2 : pageW) + "px";
   book.style.height = pageH + "px";
 
   const baseLeft = document.getElementById("baseLeft");
@@ -782,9 +881,10 @@ function computeLayout() {
   baseLeft.style.width = pageW + "px";
   baseRight.style.width = pageW + "px";
 
+  const leafLeftPos = viewMode === "spread" ? pageW : 0;
   activeLeaves.forEach(item => {
     item.el.style.width = pageW + "px";
-    item.el.style.left = pageW + "px";
+    item.el.style.left = leafLeftPos + "px";
   });
 
   renderScene();
@@ -795,7 +895,7 @@ function createLeafElement(leafIdx) {
   const el = document.createElement("div");
   el.className = "leaf";
   el.style.width = pageW + "px";
-  el.style.left = pageW + "px";
+  el.style.left = (viewMode === "spread" ? pageW : 0) + "px";
 
   el.innerHTML = `
     <div class="face front">
@@ -816,16 +916,34 @@ function createLeafElement(leafIdx) {
   };
 }
 
+function clearActiveLeaves() {
+  activeLeaves.forEach(item => {
+    if (item.el && item.el.parentNode) item.el.parentNode.removeChild(item.el);
+  });
+  activeLeaves.clear();
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+}
+
 function getStaticLeftIndex() {
+  if (viewMode === "single") return -1;
   let top = -1;
-  for (let i = 0; i < currentSpread; i++) {
+  for (let i = 0; i < currentStep; i++) {
     if (!activeLeaves.has(i)) top = i;
   }
   return top;
 }
 
 function getStaticRightIndex() {
-  for (let i = currentSpread; i < leaves.length; i++) {
+  if (viewMode === "single") {
+    for (let i = currentStep; i < singlePages.length; i++) {
+      if (!activeLeaves.has(i)) return i;
+    }
+    return singlePages.length - 1;
+  }
+  for (let i = currentStep; i < leaves.length; i++) {
     if (!activeLeaves.has(i)) return i;
   }
   return -1;
@@ -860,7 +978,8 @@ function updateStaticPages() {
   } else {
     baseRight.style.visibility = "visible";
     if (lastRightRendered !== rightIdx) {
-      baseRightContent.innerHTML = renderPageHTML(leaves[rightIdx].front, "right");
+      const pageObj = viewMode === "single" ? singlePages[rightIdx] : leaves[rightIdx].front;
+      baseRightContent.innerHTML = renderPageHTML(pageObj, "right");
       lastRightRendered = rightIdx;
     }
   }
@@ -870,47 +989,63 @@ function getLeafProgress(leafIdx) {
   if (activeLeaves.has(leafIdx)) {
     return activeLeaves.get(leafIdx).angle / 180;
   }
-  return leafIdx < currentSpread ? 1 : 0;
+  return leafIdx < currentStep ? 1 : 0;
 }
 
 function renderScene() {
   updateStaticPages();
 
-  const totalLeaves = leaves.length;
-  const p0 = getLeafProgress(0);
-  const pLast = getLeafProgress(totalLeaves - 1);
-
-  // 1. Lockstep smooth horizontal centering (single cover -> 2-page spread -> single back cover)
-  const shiftX = (pLast - (1 - p0)) * (pageW / 2);
-  document.getElementById("book").style.transform = `translate3d(${shiftX.toFixed(2)}px, 0, 0)`;
-
-  // 2. Dynamic book shadow & hardcover board sizing
-  const shadowLeft = (1 - p0) * pageW;
-  const shadowWidth = pageW * (1 + p0 - pLast);
+  const bookEl = document.getElementById("book");
   const bookShadow = document.getElementById("bookShadow");
-  bookShadow.style.left = shadowLeft.toFixed(1) + "px";
-  bookShadow.style.width = Math.max(pageW, shadowWidth).toFixed(1) + "px";
-
   const board = document.getElementById("bookBoard");
-  const boardVisible = p0 > 0.05 && pLast < 0.95;
-  board.style.opacity = boardVisible ? Math.min(p0 * 1.4, (1 - pLast) * 1.4, 1).toFixed(2) : "0";
-  board.style.left = (shadowLeft - 3).toFixed(1) + "px";
-  board.style.width = (Math.max(pageW, shadowWidth) + 6).toFixed(1) + "px";
-
-  // 3. Layered paper stack edges
-  const maxStack = Math.min(8, Math.max(4, Math.round(pageW * 0.022)));
-  const leftRatio = Math.max(0, Math.min(1, (currentSpread - 1) / Math.max(1, totalLeaves - 2)));
-  const rightRatio = Math.max(0, Math.min(1, (totalLeaves - 1 - currentSpread) / Math.max(1, totalLeaves - 2)));
-
-  const leftEdgeW = (p0 > 0.15 && pLast < 0.85) ? Math.round(leftRatio * maxStack) : 0;
-  const rightEdgeW = (p0 > 0.15 && pLast < 0.85) ? Math.round(rightRatio * maxStack) : 0;
-
   const edgeLeft = document.getElementById("edgeLeft");
   const edgeRight = document.getElementById("edgeRight");
-  edgeLeft.style.width = leftEdgeW + "px";
-  edgeLeft.style.left = (-leftEdgeW) + "px";
-  edgeRight.style.width = rightEdgeW + "px";
-  edgeRight.style.right = (-rightEdgeW) + "px";
+
+  if (viewMode === "spread") {
+    const totalLeaves = leaves.length;
+    const p0 = getLeafProgress(0);
+    const pLast = getLeafProgress(totalLeaves - 1);
+
+    // 1. Lockstep horizontal centering
+    const shiftX = (pLast - (1 - p0)) * (pageW / 2);
+    bookEl.style.transform = `translate3d(${shiftX.toFixed(2)}px, 0, 0)`;
+
+    // 2. Shadow & hardcover board
+    const shadowLeft = (1 - p0) * pageW;
+    const shadowWidth = pageW * (1 + p0 - pLast);
+    bookShadow.style.left = shadowLeft.toFixed(1) + "px";
+    bookShadow.style.width = Math.max(pageW, shadowWidth).toFixed(1) + "px";
+
+    const boardVisible = p0 > 0.05 && pLast < 0.95;
+    board.style.opacity = boardVisible ? Math.min(p0 * 1.4, (1 - pLast) * 1.4, 1).toFixed(2) : "0";
+    board.style.left = (shadowLeft - 3).toFixed(1) + "px";
+    board.style.width = (Math.max(pageW, shadowWidth) + 6).toFixed(1) + "px";
+
+    // 3. Layered paper stack edges
+    const maxStack = Math.min(8, Math.max(4, Math.round(pageW * 0.022)));
+    const leftRatio = Math.max(0, Math.min(1, (currentStep - 1) / Math.max(1, totalLeaves - 2)));
+    const rightRatio = Math.max(0, Math.min(1, (totalLeaves - 1 - currentStep) / Math.max(1, totalLeaves - 2)));
+
+    const leftEdgeW = (p0 > 0.15 && pLast < 0.85) ? Math.round(leftRatio * maxStack) : 0;
+    const rightEdgeW = (p0 > 0.15 && pLast < 0.85) ? Math.round(rightRatio * maxStack) : 0;
+
+    edgeLeft.style.width = leftEdgeW + "px";
+    edgeLeft.style.left = (-leftEdgeW) + "px";
+    edgeRight.style.width = rightEdgeW + "px";
+    edgeRight.style.right = (-rightEdgeW) + "px";
+  } else {
+    bookEl.style.transform = "translate3d(0, 0, 0)";
+    bookShadow.style.left = "0px";
+    bookShadow.style.width = pageW + "px";
+    board.style.opacity = "0";
+    edgeLeft.style.width = "0px";
+
+    const maxStack = Math.min(7, Math.max(3, Math.round(pageW * 0.018)));
+    const rightRatio = Math.max(0, Math.min(1, (maxStep - currentStep) / Math.max(1, maxStep)));
+    const rightEdgeW = currentStep < maxStep ? Math.round(rightRatio * maxStack) : 0;
+    edgeRight.style.width = rightEdgeW + "px";
+    edgeRight.style.right = (-rightEdgeW) + "px";
+  }
 
   // 4. Update actively turning leaves + cast shadows
   let maxCastRight = 0;
@@ -924,6 +1059,13 @@ function renderScene() {
     item.el.style.zIndex = zIdx;
     item.el.style.transform = `translateZ(${liftZ.toFixed(2)}px) rotateY(${(-theta).toFixed(3)}deg)`;
 
+    if (viewMode === "single") {
+      const op = theta <= 92 ? 1 : Math.max(0, 1 - (theta - 92) / 48);
+      item.el.style.opacity = op.toFixed(3);
+    } else {
+      item.el.style.opacity = "1";
+    }
+
     if (theta <= 90) {
       const t = theta / 90;
       item.frontShade.style.opacity = (0.34 * Math.pow(t, 1.25)).toFixed(3);
@@ -934,14 +1076,16 @@ function renderScene() {
       const t = (180 - theta) / 90;
       item.backShade.style.opacity = (0.34 * Math.pow(t, 1.25)).toFixed(3);
       item.frontShade.style.opacity = "0";
-      const castL = 0.42 * (1 - t) * Math.min(1, (180 - theta) / 10);
-      if (castL > maxCastLeft) maxCastLeft = castL;
+      if (viewMode === "spread") {
+        const castL = 0.42 * (1 - t) * Math.min(1, (180 - theta) / 10);
+        if (castL > maxCastLeft) maxCastLeft = castL;
+      }
     }
   });
 
   document.getElementById("castRight").style.opacity = maxCastRight.toFixed(3);
   document.getElementById("castLeft").style.opacity = maxCastLeft.toFixed(3);
-  document.getElementById("cornerHint").classList.toggle("show", currentSpread < totalLeaves && activeLeaves.size === 0);
+  document.getElementById("cornerHint").classList.toggle("show", currentStep < maxStep && activeLeaves.size === 0);
 }
 
 function easeOutQuint(t) {
@@ -1027,82 +1171,89 @@ function animateLeaf(leafIdx, fromAngle, toAngle, duration, fromDrag = false) {
 }
 
 function updateUI() {
-  const total = leaves.length;
-  document.getElementById("spreadSlider").value = currentSpread;
+  document.getElementById("spreadSlider").value = currentStep;
   const counter = document.getElementById("pageCounter");
 
-  if (currentSpread === 0) {
-    counter.textContent = "Sampul";
-  } else if (currentSpread >= total) {
-    counter.textContent = "Akhir";
+  if (viewMode === "single") {
+    const p = singlePages[currentStep];
+    if (currentStep === 0) counter.textContent = "Sampul";
+    else if (currentStep >= maxStep) counter.textContent = "Akhir";
+    else if (p && p.pg) counter.textContent = p.pg.length <= 3 ? `Hal. ${p.pg}` : p.pg;
+    else counter.textContent = `${currentStep + 1} / ${singlePages.length}`;
   } else {
-    const pL = leaves[currentSpread - 1].back;
-    const pR = leaves[currentSpread].front;
-    const lHas = pL && pL.img;
-    const rHas = pR && pR.img;
-
-    if (lHas && rHas) {
-      const lPg = pL.pg || String(currentSpread * 2 - 1);
-      const rPg = pR.pg || String(currentSpread * 2);
-      counter.textContent = (lPg.length <= 3 && rPg.length <= 3) ? `Hal. ${lPg}–${rPg}` : `${lPg}`;
-    } else if (rHas) {
-      counter.textContent = pR.pg || pR.label;
-    } else if (lHas) {
-      counter.textContent = pL.pg || pL.label;
+    const total = leaves.length;
+    if (currentStep === 0) {
+      counter.textContent = "Sampul";
+    } else if (currentStep >= total) {
+      counter.textContent = "Akhir";
     } else {
-      counter.textContent = `${currentSpread} / ${total}`;
+      const pL = leaves[currentStep - 1].back;
+      const pR = leaves[currentStep].front;
+      const lHas = pL && pL.img;
+      const rHas = pR && pR.img;
+
+      if (lHas && rHas) {
+        const lPg = pL.pg || String(currentStep * 2 - 1);
+        const rPg = pR.pg || String(currentStep * 2);
+        counter.textContent = (lPg.length <= 3 && rPg.length <= 3) ? `Hal. ${lPg}–${rPg}` : `${lPg}`;
+      } else if (rHas) {
+        counter.textContent = pR.pg || pR.label;
+      } else if (lHas) {
+        counter.textContent = pL.pg || pL.label;
+      } else {
+        counter.textContent = `${currentStep} / ${total}`;
+      }
     }
   }
-  preloadAround(currentSpread);
+  preloadAround(currentStep);
 }
 
 function hideHint() {
   document.getElementById("hintPill").classList.add("hidden");
 }
 
-function nextSpread() {
-  if (currentSpread >= leaves.length) return;
+function nextStep() {
+  if (currentStep >= maxStep) return;
   hideHint();
-  const leafIdx = currentSpread;
-  currentSpread++;
-  const dur = activeLeaves.size > 0 ? 400 : 540;
-  animateLeaf(leafIdx, 0, 180, dur, false);
+  const leafIdx = currentStep;
+  currentStep++;
+  const dur = viewMode === "single" ? (activeLeaves.size > 0 ? 320 : 440) : (activeLeaves.size > 0 ? 400 : 540);
+  const endAngle = viewMode === "single" ? 145 : 180;
+  animateLeaf(leafIdx, 0, endAngle, dur, false);
   updateUI();
 }
 
-function prevSpread() {
-  if (currentSpread <= 0) return;
+function prevStep() {
+  if (currentStep <= 0) return;
   hideHint();
-  currentSpread--;
-  const leafIdx = currentSpread;
-  const dur = activeLeaves.size > 0 ? 400 : 540;
-  animateLeaf(leafIdx, 180, 0, dur, false);
+  currentStep--;
+  const leafIdx = currentStep;
+  const dur = viewMode === "single" ? (activeLeaves.size > 0 ? 320 : 440) : (activeLeaves.size > 0 ? 400 : 540);
+  const startAngle = viewMode === "single" ? 145 : 180;
+  animateLeaf(leafIdx, startAngle, 0, dur, false);
   updateUI();
 }
 
-function jumpToSpread(target) {
-  target = Math.max(0, Math.min(leaves.length, target));
-  if (target === currentSpread) return;
+function jumpToStep(target) {
+  target = Math.max(0, Math.min(maxStep, target));
+  if (target === currentStep) return;
   hideHint();
 
-  const diff = target - currentSpread;
+  const diff = target - currentStep;
   if (Math.abs(diff) === 1) {
-    if (diff > 0) nextSpread();
-    else prevSpread();
+    if (diff > 0) nextStep();
+    else prevStep();
     return;
   }
 
-  activeLeaves.forEach(item => {
-    if (item.el && item.el.parentNode) item.el.parentNode.removeChild(item.el);
-  });
-  activeLeaves.clear();
-
+  clearActiveLeaves();
   const goingForward = diff > 0;
-  currentSpread = target;
+  currentStep = target;
+  const maxAng = viewMode === "single" ? 145 : 180;
   if (goingForward) {
-    animateLeaf(target - 1, 0, 180, 420, false);
+    animateLeaf(target - 1, 0, maxAng, 400, false);
   } else {
-    animateLeaf(target, 180, 0, 420, false);
+    animateLeaf(target, maxAng, 0, 400, false);
   }
   updateUI();
 }
@@ -1145,7 +1296,7 @@ function updateFullscreenButton() {
 }
 
 // =========================================================================
-// UNIFIED POINTER EVENTS (Fixes double-flip tap bug on touchscreens!)
+// UNIFIED POINTER EVENTS (Fixes double-flip tap bug on mobile touchscreens)
 // =========================================================================
 let activePointerId = null;
 let dragState = null;
@@ -1182,13 +1333,15 @@ function onPointerMove(e) {
   dragState.lastX = x;
   dragState.lastTime = now;
 
+  const maxAng = viewMode === "single" ? 145 : 180;
+
   if (!dragState.moved && Math.abs(dx) > 10) {
     dragState.moved = true;
     hideHint();
 
-    if (dx < 0 && currentSpread < leaves.length) {
+    if (dx < 0 && currentStep < maxStep) {
       dragState.direction = 1;
-      dragState.leafIdx = currentSpread;
+      dragState.leafIdx = currentStep;
       const existing = activeLeaves.get(dragState.leafIdx);
       if (existing) {
         existing.isDragging = true;
@@ -1208,9 +1361,9 @@ function onPointerMove(e) {
       }
       document.getElementById("book").classList.add("dragging");
       startLoop();
-    } else if (dx > 0 && currentSpread > 0) {
+    } else if (dx > 0 && currentStep > 0) {
       dragState.direction = -1;
-      dragState.leafIdx = currentSpread - 1;
+      dragState.leafIdx = currentStep - 1;
       const existing = activeLeaves.get(dragState.leafIdx);
       if (existing) {
         existing.isDragging = true;
@@ -1219,9 +1372,9 @@ function onPointerMove(e) {
         const dom = createLeafElement(dragState.leafIdx);
         activeLeaves.set(dragState.leafIdx, {
           ...dom,
-          angle: 180,
-          startAngle: 180,
-          target: 180,
+          angle: maxAng,
+          startAngle: maxAng,
+          target: maxAng,
           startTime: now,
           duration: 0,
           isDragging: true,
@@ -1236,13 +1389,13 @@ function onPointerMove(e) {
   if (dragState.moved && dragState.leafIdx >= 0) {
     const item = activeLeaves.get(dragState.leafIdx);
     if (!item) return;
-    const span = Math.max(140, pageW * 1.15);
+    const span = Math.max(140, pageW * (viewMode === "single" ? 0.95 : 1.15));
     if (dragState.direction === 1) {
       const prog = Math.max(0, Math.min(1, -dx / span));
-      item.angle = prog * 180;
+      item.angle = prog * maxAng;
     } else {
       const prog = Math.max(0, Math.min(1, dx / span));
-      item.angle = 180 - prog * 180;
+      item.angle = maxAng - prog * maxAng;
     }
   }
 }
@@ -1254,15 +1407,27 @@ function onPointerUp(e) {
   activePointerId = null;
   document.getElementById("book").classList.remove("dragging");
 
-  // Single tap -> flips cleanly ONCE on every phone & desktop
+  const maxAng = viewMode === "single" ? 145 : 180;
+
   if (!state.moved) {
-    if (currentSpread === 0) {
-      nextSpread();
-    } else if (currentSpread >= leaves.length) {
-      prevSpread();
+    if (viewMode === "single") {
+      if (currentStep === 0) {
+        nextStep();
+      } else if (currentStep >= maxStep) {
+        prevStep();
+      } else {
+        if (state.relX < pageW * 0.32) prevStep();
+        else nextStep();
+      }
     } else {
-      if (state.relX >= pageW) nextSpread();
-      else prevSpread();
+      if (currentStep === 0) {
+        nextStep();
+      } else if (currentStep >= maxStep) {
+        prevStep();
+      } else {
+        if (state.relX >= pageW) nextStep();
+        else prevStep();
+      }
     }
     return;
   }
@@ -1272,26 +1437,26 @@ function onPointerUp(e) {
   if (!item) return;
 
   if (state.direction === 1) {
-    const shouldComplete = item.angle > 52 || state.velocity < -0.35;
+    const shouldComplete = item.angle > (maxAng * 0.28) || state.velocity < -0.35;
     if (shouldComplete) {
-      currentSpread = Math.min(leaves.length, state.leafIdx + 1);
-      const rem = (180 - item.angle) / 180;
-      animateLeaf(state.leafIdx, item.angle, 180, Math.max(180, Math.round(440 * rem)), true);
+      currentStep = Math.min(maxStep, state.leafIdx + 1);
+      const rem = (maxAng - item.angle) / maxAng;
+      animateLeaf(state.leafIdx, item.angle, maxAng, Math.max(160, Math.round(400 * rem)), true);
       updateUI();
     } else {
-      const rem = item.angle / 180;
-      animateLeaf(state.leafIdx, item.angle, 0, Math.max(160, Math.round(340 * rem)), true);
+      const rem = item.angle / maxAng;
+      animateLeaf(state.leafIdx, item.angle, 0, Math.max(150, Math.round(320 * rem)), true);
     }
   } else {
-    const shouldComplete = item.angle < 128 || state.velocity > 0.35;
+    const shouldComplete = item.angle < (maxAng * 0.72) || state.velocity > 0.35;
     if (shouldComplete) {
-      currentSpread = Math.max(0, state.leafIdx);
-      const rem = item.angle / 180;
-      animateLeaf(state.leafIdx, item.angle, 0, Math.max(180, Math.round(440 * rem)), true);
+      currentStep = Math.max(0, state.leafIdx);
+      const rem = item.angle / maxAng;
+      animateLeaf(state.leafIdx, item.angle, 0, Math.max(160, Math.round(400 * rem)), true);
       updateUI();
     } else {
-      const rem = (180 - item.angle) / 180;
-      animateLeaf(state.leafIdx, item.angle, 180, Math.max(160, Math.round(340 * rem)), true);
+      const rem = (maxAng - item.angle) / maxAng;
+      animateLeaf(state.leafIdx, item.angle, maxAng, Math.max(150, Math.round(320 * rem)), true);
     }
   }
 }
@@ -1304,7 +1469,6 @@ function toggleToc() {
 }
 
 function openZoom() {
-  // Exit browser fullscreen if active so mobile pinch-to-zoom stays responsive
   if (isFullscreen()) {
     const ex = document.exitFullscreen || document.webkitExitFullscreen;
     if (ex) ex.call(document).catch(() => {});
@@ -1313,17 +1477,21 @@ function openZoom() {
   const zoomTitle = document.getElementById("zoomTitle");
   zoomBody.innerHTML = "";
 
-  if (currentSpread === 0) {
+  if (viewMode === "single") {
+    const p = singlePages[currentStep];
+    zoomTitle.textContent = (p.pg ? p.pg + " — " : "") + "Cubit layar untuk zoom";
+    if (p && p.img) zoomBody.innerHTML = `<img src="${p.img}" alt="${p.label}" />`;
+  } else if (currentStep === 0) {
     const p = leaves[0].front;
     zoomTitle.textContent = p.label;
     if (p.img) zoomBody.innerHTML = `<img src="${p.img}" alt="${p.label}" />`;
-  } else if (currentSpread >= leaves.length) {
+  } else if (currentStep >= leaves.length) {
     const p = leaves[leaves.length - 1].back;
     zoomTitle.textContent = p.label;
     if (p.img) zoomBody.innerHTML = `<img src="${p.img}" alt="${p.label}" />`;
   } else {
-    const pL = leaves[currentSpread - 1].back;
-    const pR = leaves[currentSpread].front;
+    const pL = leaves[currentStep - 1].back;
+    const pR = leaves[currentStep].front;
     const parts = [];
     if (pL && pL.img) {
       parts.push(pL.pg || pL.label);
@@ -1344,7 +1512,8 @@ function closeZoom() {
 
 function init() {
   prepareBookData();
-  buildTOC();
+  viewMode = "spread"; // Always start in 2-page book mode
+  buildLeavesForMode();
   updateFullscreenButton();
   computeLayout();
   updateUI();
@@ -1356,12 +1525,12 @@ function init() {
   window.addEventListener("pointercancel", onPointerUp);
 
   document.getElementById("spreadSlider").addEventListener("input", (e) => {
-    jumpToSpread(parseInt(e.target.value, 10));
+    jumpToStep(parseInt(e.target.value, 10));
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight") nextSpread();
-    if (e.key === "ArrowLeft") prevSpread();
+    if (e.key === "ArrowRight") nextStep();
+    if (e.key === "ArrowLeft") prevStep();
     if (e.key === "Escape") {
       closeZoom();
       document.getElementById("tocBackdrop").classList.remove("open");
